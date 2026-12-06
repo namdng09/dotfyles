@@ -171,7 +171,7 @@
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    C-bspc bspc S-ret _  _    _    _
   _    _    _    _    _    _    @vn  del  @dkl @dkr _    _
-  _    _    _              ret            _    _    _
+  _    _    A-f4           ret            _    _    _
 )
 
 ;; giữ d (dvorak: e). u i = tmux C-a p / C-a n, h j k l = mũi tên,
