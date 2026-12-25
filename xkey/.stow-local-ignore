@@ -1,0 +1,5 @@
+# Chỉ stow keymap.conf → ~/.config/xkey; phần còn lại là script build, bản vá, test
+^/build\.sh
+^/patches
+^/test
+^/README.*

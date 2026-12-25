@@ -1,0 +1,230 @@
+From 5d07fb290a5ba3d27cebd1cd4afd1c70e9173656 Mon Sep 17 00:00:00 2001
+From: namdng09 <dubo01689@gmail.com>
+Date: Fri, 25 Dec 2026 15:39:30 +0700
+Subject: [PATCH 1/2] feat(engine): custom Telex tone keys from
+ ~/.config/xkey/keymap.conf
+
+Telex rows of processingChar come from CustomKeymap; hardcoded
+S/F/R/X/J checks in VNEngine now look up the row, so remapped tone
+keys work for mark selection, FRX end-consonant limits and isSpecialKey.
+Without a keymap file the behaviour is unchanged (corpus identical).
+---
+ XKey/Core/Engine/VNEngine.swift       | 49 ++++++--------
+ XKey/Core/Engine/VietnameseData.swift | 96 ++++++++++++++++++++++++++-
+ 2 files changed, 113 insertions(+), 32 deletions(-)
+
+diff --git a/XKey/Core/Engine/VNEngine.swift b/XKey/Core/Engine/VNEngine.swift
+index e31fc38..53ac9f9 100644
+--- a/XKey/Core/Engine/VNEngine.swift
++++ b/XKey/Core/Engine/VNEngine.swift
+@@ -869,8 +869,8 @@ class VNEngine {
+                 // Limit mark for end consonant: "C", "T", "P" - OpenKey: checkCorrectVowel
+                 // Cannot use huyền (F), hỏi (R), ngã (X) with end consonant C, T, K or P
+                 if isCorrect && charset.count > 1 {
+-                    let isMarkFRX = (vInputType != 1) ? 
+-                        (keyCode == VietnameseData.KEY_F || keyCode == VietnameseData.KEY_R || keyCode == VietnameseData.KEY_X) :
++                    let isMarkFRX = (vInputType != 1) ?
++                        (markIndex(keyCode: keyCode).map { (1...3).contains($0) } ?? false) :
+                         (keyCode == VietnameseData.KEY_2 || keyCode == VietnameseData.KEY_3 || keyCode == VietnameseData.KEY_4)
+                     
+                     if isMarkFRX {
+@@ -902,16 +902,13 @@ class VNEngine {
+                     // Determine which mark to insert based on key
+                     var markMask: UInt32 = 0
+                     if vInputType != 1 { // Not VNI
+-                        if keyCode == VietnameseData.KEY_S {
+-                            markMask = VNEngine.MARK1_MASK
+-                        } else if keyCode == VietnameseData.KEY_F {
+-                            markMask = VNEngine.MARK2_MASK
+-                        } else if keyCode == VietnameseData.KEY_R {
+-                            markMask = VNEngine.MARK3_MASK
+-                        } else if keyCode == VietnameseData.KEY_X {
+-                            markMask = VNEngine.MARK4_MASK
+-                        } else if keyCode == VietnameseData.KEY_J {
+-                            markMask = VNEngine.MARK5_MASK
++                        switch markIndex(keyCode: keyCode) {
++                        case 0: markMask = VNEngine.MARK1_MASK
++                        case 1: markMask = VNEngine.MARK2_MASK
++                        case 2: markMask = VNEngine.MARK3_MASK
++                        case 3: markMask = VNEngine.MARK4_MASK
++                        case 4: markMask = VNEngine.MARK5_MASK
++                        default: break
+                         }
+                     } else { // VNI
+                         if keyCode == VietnameseData.KEY_1 {
+@@ -1217,14 +1214,9 @@ class VNEngine {
+     // MARK: - Key Checking Functions
+     
+     private func isSpecialKey(keyCode: UInt16) -> Bool {
+-        if vInputType == 0 { // Telex
+-            return keyCode == VietnameseData.KEY_W || keyCode == VietnameseData.KEY_E ||
+-                   keyCode == VietnameseData.KEY_R || keyCode == VietnameseData.KEY_O ||
+-                   keyCode == VietnameseData.KEY_LEFT_BRACKET || keyCode == VietnameseData.KEY_RIGHT_BRACKET ||
+-                   keyCode == VietnameseData.KEY_A || keyCode == VietnameseData.KEY_S ||
+-                   keyCode == VietnameseData.KEY_D || keyCode == VietnameseData.KEY_F ||
+-                   keyCode == VietnameseData.KEY_J || keyCode == VietnameseData.KEY_Z ||
+-                   keyCode == VietnameseData.KEY_X
++        if vInputType == 0 { // Telex (keys from processingChar, so a custom keymap applies)
++            return vietnameseData.processingChar[0].contains(keyCode) ||
++                   keyCode == VietnameseData.KEY_LEFT_BRACKET || keyCode == VietnameseData.KEY_RIGHT_BRACKET
+         } else if vInputType == 1 { // VNI
+             return keyCode == VietnameseData.KEY_1 || keyCode == VietnameseData.KEY_2 ||
+                    keyCode == VietnameseData.KEY_3 || keyCode == VietnameseData.KEY_4 ||
+@@ -1233,12 +1225,7 @@ class VNEngine {
+                    keyCode == VietnameseData.KEY_9 || keyCode == VietnameseData.KEY_0
+         } else if vInputType == 2 || vInputType == 3 { // Simple Telex 1 & 2
+             // Same as Telex but WITHOUT bracket keys [ and ]
+-            return keyCode == VietnameseData.KEY_W || keyCode == VietnameseData.KEY_E ||
+-                   keyCode == VietnameseData.KEY_R || keyCode == VietnameseData.KEY_O ||
+-                   keyCode == VietnameseData.KEY_A || keyCode == VietnameseData.KEY_S ||
+-                   keyCode == VietnameseData.KEY_D || keyCode == VietnameseData.KEY_F ||
+-                   keyCode == VietnameseData.KEY_J || keyCode == VietnameseData.KEY_Z ||
+-                   keyCode == VietnameseData.KEY_X
++            return vietnameseData.processingChar[vInputType].contains(keyCode)
+         }
+         return false
+     }
+@@ -1265,6 +1252,12 @@ class VNEngine {
+         return isQuickTelexChar && prevKey == keyCode && index == 1
+     }
+     
++    /// Telex family: 0 sắc, 1 huyền, 2 hỏi, 3 ngã, 4 nặng (nil if not a tone key).
++    private func markIndex(keyCode: UInt16) -> Int? {
++        let row = vietnameseData.processingChar[vInputType]
++        return row[0...4].firstIndex(of: keyCode)
++    }
++
+     private func isKeyZ(keyCode: UInt16, inputType: Int) -> Bool {
+         return vietnameseData.processingChar[inputType][10] == keyCode
+     }
+@@ -1284,9 +1277,7 @@ class VNEngine {
+     
+     private func isMarkKey(keyCode: UInt16, inputType: Int) -> Bool {
+         if inputType != 1 { // Not VNI
+-            return keyCode == VietnameseData.KEY_S || keyCode == VietnameseData.KEY_F ||
+-                   keyCode == VietnameseData.KEY_R || keyCode == VietnameseData.KEY_J ||
+-                   keyCode == VietnameseData.KEY_X
++            return vietnameseData.processingChar[inputType][0...4].contains(keyCode)
+         } else { // VNI
+             return keyCode == VietnameseData.KEY_1 || keyCode == VietnameseData.KEY_2 ||
+                    keyCode == VietnameseData.KEY_3 || keyCode == VietnameseData.KEY_5 ||
+diff --git a/XKey/Core/Engine/VietnameseData.swift b/XKey/Core/Engine/VietnameseData.swift
+index d4c86a2..ba81574 100644
+--- a/XKey/Core/Engine/VietnameseData.swift
++++ b/XKey/Core/Engine/VietnameseData.swift
+@@ -83,15 +83,18 @@ class VietnameseData {
+     
+     // MARK: - Processing Characters (from Engine.cpp)
+     
++    // Row layout: [sắc, huyền, hỏi, ngã, nặng, â, ô, ê, w, đ, xoá dấu].
++    // The Telex rows come from CustomKeymap (default Telex keys unless
++    // ~/.config/xkey/keymap.conf remaps them).
+     let processingChar: [[UInt16]] = [
+         // Telex
+-        [KEY_S, KEY_F, KEY_R, KEY_X, KEY_J, KEY_A, KEY_O, KEY_E, KEY_W, KEY_D, KEY_Z],
++        CustomKeymap.telexKeys,
+         // VNI
+         [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0],
+         // Simple Telex 1
+-        [KEY_S, KEY_F, KEY_R, KEY_X, KEY_J, KEY_A, KEY_O, KEY_E, KEY_W, KEY_D, KEY_Z],
++        CustomKeymap.telexKeys,
+         // Simple Telex 2
+-        [KEY_S, KEY_F, KEY_R, KEY_X, KEY_J, KEY_A, KEY_O, KEY_E, KEY_W, KEY_D, KEY_Z]
++        CustomKeymap.telexKeys
+     ]
+     
+     // MARK: - Break Codes
+@@ -806,3 +809,90 @@ class VietnameseData {
+         return UInt32(keyCode) + 0x61  // 'a' = 0x61
+     }
+ }
++
++// MARK: - Custom keymap
++//  Custom tone keys for the Telex family (Telex, Simple Telex 1, Simple Telex 2).
++//  Read once at launch from a plain-text file; no UI yet.
++//
++//  File: $XKEY_KEYMAP, or ~/.config/xkey/keymap.conf
++//
++//      # role = key   (one lowercase letter; '#' starts a comment)
++//      huyen = v
++//      nga   = q
++//
++//  Roles: sac, huyen, hoi, nga, nang (tone marks), z (remove tone), dd (đ).
++//  Roles not listed keep their Telex default (s f r x j z d).
++//  The vowel keys (aa, ee, oo, w) are not remappable: the engine's vowel
++//  tables are keyed by those letters.
++//
++//  An invalid file (unknown role, bad key, or two roles on one key) is
++//  ignored as a whole and plain Telex is used, so a typo never leaves the
++//  keyboard half-remapped.
++//
++
++enum CustomKeymap {
++
++    /// Role name → index in VietnameseData.processingChar rows.
++    /// Row layout: [sắc, huyền, hỏi, ngã, nặng, â, ô, ê, w, đ, xoá dấu]
++    static let roles: [String: Int] = [
++        "sac": 0, "huyen": 1, "hoi": 2, "nga": 3, "nang": 4,
++        "dd": 9, "z": 10,
++    ]
++
++    static let defaultTelexKeys: [UInt16] = [
++        VietnameseData.KEY_S, VietnameseData.KEY_F, VietnameseData.KEY_R,
++        VietnameseData.KEY_X, VietnameseData.KEY_J, VietnameseData.KEY_A,
++        VietnameseData.KEY_O, VietnameseData.KEY_E, VietnameseData.KEY_W,
++        VietnameseData.KEY_D, VietnameseData.KEY_Z,
++    ]
++
++    /// Keys for the Telex family after applying the keymap file (default Telex if none).
++    static let telexKeys: [UInt16] = load(path: path) ?? defaultTelexKeys
++
++    static var path: String {
++        if let p = ProcessInfo.processInfo.environment["XKEY_KEYMAP"], !p.isEmpty {
++            return p
++        }
++        return (NSHomeDirectory() as NSString).appendingPathComponent(".config/xkey/keymap.conf")
++    }
++
++    /// Parses `path`. Returns nil when the file is missing or invalid.
++    static func load(path: String) -> [UInt16]? {
++        guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return nil }
++        switch parse(text) {
++        case .success(let keys):
++            NSLog("XKey: custom keymap loaded from \(path)")
++            return keys
++        case .failure(let error):
++            NSLog("XKey: ignoring custom keymap \(path): \(error.message)")
++            return nil
++        }
++    }
++
++    struct ParseError: Error { let message: String }
++
++    static func parse(_ text: String) -> Result<[UInt16], ParseError> {
++        var keys = defaultTelexKeys
++        for (n, rawLine) in text.components(separatedBy: .newlines).enumerated() {
++            let line = rawLine.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)
++                .first.map(String.init)?.trimmingCharacters(in: .whitespaces) ?? ""
++            if line.isEmpty { continue }
++            let parts = line.split(separator: "=", maxSplits: 1).map {
++                $0.trimmingCharacters(in: .whitespaces).lowercased()
++            }
++            guard parts.count == 2, let idx = roles[parts[0]] else {
++                return .failure(ParseError(message: "line \(n + 1): unknown role in '\(rawLine)'"))
++            }
++            guard parts[1].count == 1, let ch = parts[1].first, ch.isLetter, ch.isASCII,
++                  let code = VietnameseData.keyCode(for: ch) else {
++                return .failure(ParseError(message: "line \(n + 1): key must be one letter a-z"))
++            }
++            keys[idx] = code
++        }
++        // A key may only have one role, and must not clash with the fixed vowel keys.
++        if Set(keys).count != keys.count {
++            return .failure(ParseError(message: "two roles share one key"))
++        }
++        return .success(keys)
++    }
++}
+-- 
+2.98.0
+

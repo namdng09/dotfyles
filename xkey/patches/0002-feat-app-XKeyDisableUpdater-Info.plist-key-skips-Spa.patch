@@ -1,0 +1,30 @@
+From edc1e1178b930ddbfedc485456939d6ef86d7d8f Mon Sep 17 00:00:00 2001
+From: namdng09 <dubo01689@gmail.com>
+Date: Fri, 25 Dec 2026 15:39:30 +0700
+Subject: [PATCH 2/2] feat(app): XKeyDisableUpdater Info.plist key skips
+ Sparkle
+
+---
+ XKey/App/AppDelegate.swift | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/XKey/App/AppDelegate.swift b/XKey/App/AppDelegate.swift
+index 26443f1..372ff23 100644
+--- a/XKey/App/AppDelegate.swift
++++ b/XKey/App/AppDelegate.swift
+@@ -1751,6 +1751,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
+ 
+ 
+     private func setupSparkleUpdater() {
++        // Local builds (e.g. with patches) can opt out of Sparkle so an official
++        // update never replaces them: set XKeyDisableUpdater = true in Info.plist.
++        if Bundle.main.object(forInfoDictionaryKey: "XKeyDisableUpdater") as? Bool == true {
++            debugWindowController?.logEvent("Sparkle disabled (XKeyDisableUpdater)")
++            return
++        }
+         // Create the update delegate first
+         sparkleUpdateDelegate = SparkleUpdateDelegate()
+         
+-- 
+2.98.0
+

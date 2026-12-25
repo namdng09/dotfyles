@@ -1,0 +1,29 @@
+# Ca riêng cho keymap huyen=v, nga=q (phím<TAB>kết quả mong đợi)
+# dấu huyền / ngã bằng phím mới
+lav	là
+thiv	thì
+nhuwngq	những
+ddaq	đã
+nguowiv	người
+# v, q vẫn là phụ âm ở đầu từ
+vaov	vào
+vieetj	việt
+qua	qua
+quyeenr	quyển
+vui	vui
+# f, x không còn là phím dấu
+xin	xin
+xanh	xanh
+# w đứng riêng = ư
+w	ư
+tw	tư
+twv	từ
+# gõ lại phím dấu để huỷ dấu, z để xoá dấu
+lavv	lav
+ngaqq	ngaq
+lavz	la
+# chữ hoa
+Vaov	Vào
+NHUWNGQ	NHỮNG
+# câu
+toi thiv vaov vieetj nam	toi thì vào việt nam
