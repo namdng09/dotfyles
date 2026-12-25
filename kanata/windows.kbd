@@ -165,7 +165,7 @@
   _    _    _              _              _    _    _
 )
 
-;; giữ f (dvorak: u). n = chuyển Việt/Anh trong Unikey
+;; giữ f (dvorak: u). m = chuyển Việt/Anh trong Unikey, n = Delete (phím qwerty)
 (deflayer misc
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
