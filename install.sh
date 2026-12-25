@@ -87,6 +87,16 @@ check_kanata_windows() {
   fi
 }
 
+# Trên macOS, kanata chạy nền bằng launchd (root) qua kanata/macos.sh.
+# Menu/--defaults: cài driver Karabiner + LaunchDaemon. Chế độ chỉ stow: chỉ kiểm tra cú pháp config.
+INSTALL_TOOLS=0
+setup_kanata_macos() {
+  [[ $(uname -s) == Darwin ]] || return 0
+  local action=check
+  [[ $INSTALL_TOOLS == 1 ]] && action=install
+  DRY=$DRY bash kanata/macos.sh "$action" || warn "kanata (macOS): kanata/macos.sh $action báo lỗi, xem log ở trên"
+}
+
 # Chuyển file thật đang chặn stow sang *.bak.<thời gian> rồi stow lại (chạy lại nhiều lần vẫn an toàn).
 stow_pkg() {
   local p=$1 t f conflicts
@@ -106,7 +116,7 @@ stow_pkg() {
   fi
   run stow -v -R -t "$t" "$p"
   [[ $p == claude ]] && setup_claude
-  [[ $p == kanata ]] && setup_kanata_windows
+  if [[ $p == kanata ]]; then setup_kanata_windows; setup_kanata_macos; fi
   return 0
 }
 
@@ -167,7 +177,7 @@ ITEMS=(
   "kitty|0|kitty terminal + config"
   "alacritty|0|Alacritty terminal + config"
   "claude|0|Claude Code status line (cần jq)"
-  "kanata|0|Kanata (bàn phím home-row mods) — chỉ link config (WSL: chép thêm windows.kbd sang Windows)"
+  "kanata|0|Kanata (home-row mods) — link config; macOS: cài kanata + driver Karabiner + launchd; WSL: chép windows.kbd sang Windows"
   "zmk|0|ZMK keymap (Corne) — chỉ link config"
   "herdr|0|herdr (config + Ctrl+h/j/k/l chuyển pane, cần jq; herdr tự cài theo herdr.dev)"
 )
@@ -191,6 +201,7 @@ deps() {
     brew:kitty)      echo "cask:kitty" ;;
     brew:alacritty)  echo "cask:alacritty" ;;
     brew:claude|brew:herdr) echo "jq" ;;
+    brew:kanata)     echo "kanata" ;;
     pacman:nvim)     echo "neovim ripgrep fd lazygit nodejs npm" ;;
     pacman:tmux)     echo "tmux" ;;
     pacman:fish|pacman:chsh) echo "fish zoxide eza" ;;
@@ -304,6 +315,7 @@ esac
 command -v stow >/dev/null || [[ $DRY == 1 ]] || die "Vẫn chưa có stow, không link config được"
 
 # ───────────────────────── link config ─────────────────────────
+INSTALL_TOOLS=1
 for x in "${CHOSEN[@]}"; do
   case $x in
     font|chsh) ;;
@@ -311,7 +323,6 @@ for x in "${CHOSEN[@]}"; do
   esac
 done
 has herdr && ! command -v herdr >/dev/null && warn "Chưa có herdr: cài theo https://herdr.dev (config đã link sẵn)"
-has kanata && [[ $OS == Darwin ]] && warn "kanata trên macOS cần driver Karabiner-DriverKit-VirtualHIDDevice (xem kanata/config.adoc)"
 
 # ───────────────────────── shell mặc định ─────────────────────────
 if has chsh; then
