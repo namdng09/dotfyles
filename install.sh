@@ -195,7 +195,7 @@ SEL=(); for ((i = 0; i < N; i++)); do s=${ITEMS[$i]#*|}; SEL[i]=${s%%|*}; done
 # Gói cần cài cho từng mục, theo trình quản lý gói. "cask:" = brew --cask.
 deps() {
   case "$PM:$1" in
-    brew:nvim)       echo "neovim ripgrep fd lazygit node" ;;
+    brew:nvim)       echo "neovim ripgrep fd lazygit node tree-sitter-cli" ;;
     brew:tmux)       echo "tmux" ;;
     brew:fish|brew:chsh) echo "fish zoxide eza" ;;
     brew:starship)   echo "starship" ;;
@@ -204,7 +204,7 @@ deps() {
     brew:alacritty)  echo "cask:alacritty" ;;
     brew:claude|brew:herdr) echo "jq" ;;
     brew:kanata)     echo "kanata" ;;
-    pacman:nvim)     echo "neovim ripgrep fd lazygit nodejs npm" ;;
+    pacman:nvim)     echo "neovim ripgrep fd lazygit nodejs npm tree-sitter-cli" ;;
     pacman:tmux)     echo "tmux" ;;
     pacman:fish|pacman:chsh) echo "fish zoxide eza" ;;
     pacman:starship) echo "starship" ;;
@@ -324,6 +324,10 @@ for x in "${CHOSEN[@]}"; do
     *) say "stow $x → $(target "$x")"; stow_pkg "$x" ;;
   esac
 done
+# tree-sitter CLI: nvim-treesitter và rest.nvim (parser http) cần để build parser; apt không có gói này
+if has nvim && [[ $PM == apt ]] && ! command -v tree-sitter >/dev/null; then
+  warn "apt: không có tree-sitter-cli, cài bằng: sudo npm install -g tree-sitter-cli"
+fi
 has herdr && ! command -v herdr >/dev/null && warn "Chưa có herdr: cài theo https://herdr.dev (config đã link sẵn)"
 if has xkey && [[ $OS == Darwin && ! -d /Applications/XKey.app ]]; then
   warn "Chưa có XKey: chạy xkey/build.sh (tải XKey, áp bản vá phím dấu tuỳ chỉnh, build bằng Xcode, cài vào /Applications)"
