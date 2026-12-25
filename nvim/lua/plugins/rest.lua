@@ -7,6 +7,23 @@ return {
       table.insert(opts.ensure_installed, "http")
     end,
   },
+  -- rest.nvim cài qua luarocks, kèm tree-sitter-http (build kiểu "treesitter-parser").
+  -- luarocks chỉ tìm build back-end trong cây của hererocks, không tìm trong cây riêng
+  -- của plugin, nên cài luarocks-build-treesitter-parser vào hererocks trước bước rockspec
+  -- (nếu không: "module 'luarocks.build.treesitter-parser' not found" ở mọi lần build).
+  -- Bước build parser cần thêm tree-sitter CLI (install.sh cài cùng nvim).
+  build = {
+    function()
+      local luarocks = vim.fs.joinpath(vim.fn.stdpath("data"), "lazy-rocks", "hererocks", "bin", "luarocks")
+      if vim.fn.executable(luarocks) == 1 then
+        vim.system({ luarocks, "--lua-version", "5.1", "install", "luarocks-build-treesitter-parser" }):wait()
+      end
+      if vim.fn.executable("tree-sitter") == 0 then
+        vim.notify("rest.nvim: thiếu tree-sitter CLI để build parser http (brew/pacman: tree-sitter-cli)", vim.log.levels.WARN)
+      end
+    end,
+    "rockspec",
+  },
   config = function()
     local rest_nvim = require("rest-nvim")
 
