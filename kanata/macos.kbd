@@ -114,9 +114,9 @@
   dkl C-left
   dkr C-rght
 
-  ;; macOS: chuyển nguồn nhập (Việt/Anh), mặc định Ctrl+Space.
-  ;; macro gửi nhấn + nhả liền một lượt, không kèm phím khác.
-  vn (macro C-spc)
+  ;; XKey: bật/tắt gõ tiếng Việt (phím tắt mặc định của XKey: Cmd+Shift+V).
+  ;; Đổi phím tắt trong XKey thì sửa cả ở đây. macro gửi nhấn + nhả liền một lượt.
+  vn (macro M-S-v)
 )
 
 ;; Layer đầu tiên = layer khi kanata khởi động
@@ -157,7 +157,7 @@
   _    _    _              _              _    _    _
 )
 
-;; giữ f (dvorak: u). h = xoá cả từ (Option+⌫), m = chuyển nguồn nhập, n = Delete (phím qwerty), Option trái = Cmd+Q
+;; giữ f (dvorak: u). h = xoá cả từ (Option+⌫), m = bật/tắt tiếng Việt (XKey), n = Delete (phím qwerty), Option trái = Cmd+Q
 (deflayer misc
   _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
