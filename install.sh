@@ -29,6 +29,7 @@ target() {
     kanata)    echo "$HOME/.config/kanata" ;;
     zmk)       echo "$HOME/.config/zmk" ;;
     herdr)     echo "$HOME/.config/herdr" ;;
+    xkey)      echo "$HOME/.config/xkey" ;;
     claude)    echo "$HOME/.claude" ;;
   esac
 }
@@ -179,6 +180,7 @@ ITEMS=(
   "claude|0|Claude Code status line (cần jq)"
   "kanata|0|Kanata (home-row mods) — link config; macOS: cài kanata + driver Karabiner + launchd; WSL: chép windows.kbd sang Windows"
   "zmk|0|ZMK keymap (Corne) — chỉ link config"
+  "xkey|0|XKey (bộ gõ tiếng Việt macOS, không gạch chân) — link keymap.conf; tự build bằng xkey/build.sh (cần Xcode)"
   "herdr|0|herdr (config + Ctrl+h/j/k/l chuyển pane, cần jq; herdr tự cài theo herdr.dev)"
 )
 # Trên WSL font/terminal phải cài phía Windows
@@ -323,6 +325,9 @@ for x in "${CHOSEN[@]}"; do
   esac
 done
 has herdr && ! command -v herdr >/dev/null && warn "Chưa có herdr: cài theo https://herdr.dev (config đã link sẵn)"
+if has xkey && [[ $OS == Darwin && ! -d /Applications/XKey.app ]]; then
+  warn "Chưa có XKey: chạy xkey/build.sh (tải XKey, áp bản vá phím dấu tuỳ chỉnh, build bằng Xcode, cài vào /Applications)"
+fi
 
 # ───────────────────────── shell mặc định ─────────────────────────
 if has chsh; then

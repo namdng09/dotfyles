@@ -15,6 +15,7 @@ Mỗi thư mục cấp 1 là một **package stow phẳng**: file nằm thẳng 
 | `starship` | `~/.config` | `starship.toml` là **symlink** tới theme đang dùng |
 | `kitty`, `alacritty`, `kanata`, `zmk` | `~/.config/<tên>` | kanata trên WSL: `windows.kbd` được **chép** (không link) sang `%APPDATA%\kanata\kanata.kbd` cho kanata phía Windows, rồi kiểm tra bằng `kanata.exe --check` (tìm exe tự động hoặc qua `KANATA_EXE`); kanata trên macOS: `macos.kbd`, chạy nền bằng launchd qua `kanata/macos.sh` (driver Karabiner v8, LaunchDaemon `local.kanata`; menu/`--defaults` thì `install`, chế độ chỉ stow thì chỉ `check`) |
 | `herdr` | `~/.config/herdr` | chỉ `config.toml` + `nav.sh` (Ctrl+h/j/k/l chuyển pane, liền mạch với split nvim qua `nvim/lua/config/navigate.lua`, cần jq); socket, log, `session.json` của herdr để nguyên ở đích, không đưa vào repo. Giữ `onboarding = false` để herdr không tự ghi đè symlink |
+| `xkey` | `~/.config/xkey` | chỉ stow `keymap.conf` (`.stow-local-ignore`); `xkey/build.sh` tải XKey ở commit `BASE`, áp `xkey/patches/*.patch` (phím dấu tuỳ chỉnh + tắt Sparkle), test engine bằng harness SwiftPM (`xkey/test/`, chỉ cần Command Line Tools), build bằng Xcode rồi cài `/Applications/XKey.app` |
 | `claude` | `~/.claude` | chỉ `statusline.sh`; `settings.json` **không** stow vì Claude Code tự ghi lại, `install.sh` chèn `statusLine` bằng jq |
 
 Starship: theme đang dùng = file mà `starship/starship.toml` trỏ tới (hiện là `catppuccin-powerline.toml`;
