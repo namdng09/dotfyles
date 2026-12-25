@@ -3,6 +3,9 @@
 ;; - Phím tắt hệ thống đổi sang Mac: copy/paste dùng Cmd, Alt+Tab → Cmd+Tab, desktop ảo → Ctrl+←/→ (Spaces).
 ;; - Bỏ phần riêng cho Unikey (windows-sync-keystates, macro tw/tr).
 ;; - Chuyển bộ phím: giữ ` rồi bấm 1 = qwerty gốc, 2 = qwerty có gán phím, 3 = dvorak có gán phím (mặc định khi khởi động).
+;; - Hàng phím chức năng giữ như MacBook: bấm = độ sáng, Mission Control, Spotlight, nhạc, âm lượng;
+;;   giữ fn = F1–F12. Cần làm tay vì macOS chỉ đổi F1–F12 thành phím media cho bàn phím Apple,
+;;   còn phím kanata gửi ra đi qua bàn phím ảo Karabiner. F5 (Dictation) kanata chưa có tên phím nên để F5.
 ;; - Tổ hợp thoát khẩn cấp của kanata: lctl + spc + esc.
 ;;
 ;; Chạy nền bằng launchd (kanata/macos.sh install). Sửa xong bấm lrld (phím \ ở layer base/dvorak) để nạp lại,
@@ -13,6 +16,7 @@
 )
 
 (defsrc
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12  fn
   grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
   tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
   caps a    s    d    f    g    h    j    k    l    ;    '    ret
@@ -57,6 +61,9 @@
   ;; thả Option trái mới chọn. Thêm Shift = lùi lại.
   ;; Phím ảo được xử lý ở tick sau → trễ tab 10ms để Cmd đã xuống trước.
   atb (multi (on-press press-vkey vcmd) (macro 10 tab))
+
+  ;; fn: giữ để hàng trên ra F1–F12 thật (layer fkeys), vẫn gửi fn cho macOS (Globe, fn+mũi tên…)
+  fnl (multi fn (layer-while-held fkeys))
 
   ;; đổi bộ phím chính (trong layer `layers`: 1, 2, 3)
   qwr (layer-switch qwerty)
@@ -114,6 +121,7 @@
 
 ;; Layer đầu tiên = layer khi kanata khởi động
 (deflayer dvorak
+  brdn brup mctl spotlight f5 dnd prev pp next mute voldwn volu @fnl
   @grl 1    2    3    4    5    6    7    8    9    0    [    ]    bspc
   tab  @dq  @dw  @de  @dr  y    f    g    c    r    l    /    =    lrld
   @cap @da  @ds  @dd  @df  i    d    h    t    @dl  @d;  -    ret
@@ -122,6 +130,7 @@
 )
 
 (deflayer base
+  brdn brup mctl spotlight f5 dnd prev pp next mute voldwn volu @fnl
   @grl 1    2    3    4    5    6    7    8    9    0    -    =    bspc
   tab  @qcx @wmk @enu @r   t    y    u    i    o    p    [    ]    lrld
   @cap @a   @s   @dar @fmc g    h    j    k    @l   @;   '    ret
@@ -130,6 +139,7 @@
 )
 
 (deflayer qwerty
+  brdn brup mctl spotlight f5 dnd prev pp next mute voldwn volu @fnl
   @grl 1    2    3    4    5    6    7    8    9    0    -    =    bspc
   tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
   caps a    s    d    f    g    h    j    k    l    ;    '    ret
@@ -139,6 +149,7 @@
 
 ;; giữ ` : 1 = qwerty gốc, 2 = qwerty có gán phím, 3 = dvorak có gán phím
 (deflayer layers
+  _    _    _    _    _    _    _    _    _    _    _    _    _
   _    @qwr @bsa @dvk _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _
@@ -148,6 +159,7 @@
 
 ;; giữ f (dvorak: u). h = xoá cả từ (Option+⌫), m = chuyển nguồn nhập, n = Delete (phím qwerty), Option trái = Cmd+Q
 (deflayer misc
+  _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    A-bspc bspc S-ret _  _    _    _
@@ -158,6 +170,7 @@
 ;; giữ d (dvorak: e). u i = tmux C-a p / C-a n, h j k l = mũi tên,
 ;; Option trái = Back, Option phải = Forward (trình duyệt: Cmd+[ / Cmd+])
 (deflayer arrows
+  _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    @capn @can _    _    _    _    _
   _    _    _    _    _    _    left down up   rght _    _    _
@@ -167,6 +180,7 @@
 
 ;; giữ w (dvorak: ,). Space = Cmd+C
 (deflayer marks
+  _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    @{   @}   `    @~   [    _    _    _
   _    _    _    _    _    _    -    =    @sd  +    S-;  _    _
@@ -176,6 +190,7 @@
 
 ;; giữ e (dvorak: .). f = Cmd+Shift+4 (chụp vùng màn hình), Space = Cmd+A
 (deflayer number
+  _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _   _    7    8    9    _    _    _    _
   _    _    _    _    M-S-4 _   _    4    5    6    0    _    _
@@ -186,6 +201,7 @@
 ;; giữ q (dvorak: '). u i = Space trái/phải, Space = Cmd+X
 ;; (Windows dùng y o để đưa cửa sổ sang màn hình khác; macOS không có phím tắt sẵn, để trống)
 (deflayer desktop
+  _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    @dkl @dkr _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _
@@ -196,6 +212,7 @@
 ;; giữ Option phải (chỉ mode 2 và 3; mode 1 giữ nguyên Option phải).
 ;; Layer này giữ bằng ngón cái, không phải tap-hold, nên dùng được phím của CẢ HAI tay. Tự thêm phím vào đây.
 (deflayer thumb
+  _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _
@@ -210,9 +227,20 @@
 ;;   s d f   = tắt tiếng, giảm, tăng âm lượng
 ;;   x c v   = phát/tạm dừng, bài trước, bài sau
 (deflayer lthumb
+  _    _    _    _    _    _    _    _    _    _    _    _    _
   _      _      _      _      _      _      _      _      _      _      _      _      _      _
   @atb   home   pgdn   pgup   end    _      _      _      _      _      _      _      _      _
   _      _      mute   voldwn volu   _      _      _      _      _      _      _      _
   _      _      pp     prev   next   _      _      _      _      _      _      _
   _      _      _                    _                    _      _      _
+)
+
+;; giữ fn: hàng trên ra F1–F12 thật, còn lại giữ nguyên layer nền
+(deflayer fkeys
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _              _              _    _    _
 )
