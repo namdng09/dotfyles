@@ -1,0 +1,2 @@
+# Chỉ stow config; test chạy bằng: luajit hammerspoon/test_winkeys.lua
+^/test_winkeys\.lua

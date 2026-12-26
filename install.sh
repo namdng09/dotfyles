@@ -30,6 +30,7 @@ target() {
     zmk)       echo "$HOME/.config/zmk" ;;
     herdr)     echo "$HOME/.config/herdr" ;;
     xkey)      echo "$HOME/.config/xkey" ;;
+    hammerspoon) echo "$HOME/.hammerspoon" ;;
     claude)    echo "$HOME/.claude" ;;
   esac
 }
@@ -180,6 +181,7 @@ ITEMS=(
   "claude|0|Claude Code status line (cần jq)"
   "kanata|0|Kanata (home-row mods) — link config; macOS: cài kanata + driver Karabiner + launchd; WSL: chép windows.kbd sang Windows"
   "zmk|0|ZMK keymap (Corne) — chỉ link config"
+  "hammerspoon|0|Hammerspoon + AltTab (macOS): Ctrl kiểu Windows (Ctrl+C = Cmd+C, terminal giữ Ctrl thật), Option+Tab chuyển cả cửa sổ đã thu nhỏ"
   "xkey|0|XKey (bộ gõ tiếng Việt macOS, không gạch chân) — link keymap.conf; tự build bằng xkey/build.sh (cần Xcode)"
   "herdr|0|herdr (config + Ctrl+h/j/k/l chuyển pane, cần jq; herdr tự cài theo herdr.dev)"
 )
@@ -204,6 +206,7 @@ deps() {
     brew:alacritty)  echo "cask:alacritty" ;;
     brew:claude|brew:herdr) echo "jq" ;;
     brew:kanata)     echo "kanata" ;;
+    brew:hammerspoon) echo "cask:hammerspoon cask:alt-tab" ;;
     pacman:nvim)     echo "neovim ripgrep fd lazygit nodejs npm tree-sitter-cli" ;;
     pacman:tmux)     echo "tmux" ;;
     pacman:fish|pacman:chsh) echo "fish zoxide eza" ;;
@@ -230,7 +233,7 @@ draw() {
   for ((i = 0; i < N; i++)); do
     [[ ${SEL[i]} == 1 ]] && mark="$c_grn[x]$c_off" || mark="[ ]"
     [[ $i == "$CUR" ]] && ptr="${c_cyn}❯${c_off}" || ptr=" "
-    printf ' %s %s %-10s %s%s%s\n' "$ptr" "$mark" "$(id_of "$i")" "$c_dim" "$(desc_of "$i")" "$c_off"
+    printf ' %s %s %-12s %s%s%s\n' "$ptr" "$mark" "$(id_of "$i")" "$c_dim" "$(desc_of "$i")" "$c_off"
   done
   printf '\n%s↑/↓ j/k di chuyển · Space chọn · a tất cả · n bỏ hết · Enter cài · q thoát%s\n' "$c_dim" "$c_off"
 }
