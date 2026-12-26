@@ -43,7 +43,8 @@ driver_version() {
   /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$MANAGER/Contents/Info.plist" 2>/dev/null || true
 }
 
-loaded() { sudo launchctl print "system/$1" >/dev/null 2>&1; }
+# launchctl print chỉ đọc, không cần sudo (sudo không có mật khẩu sẵn thì báo nhầm "chưa nạp")
+loaded() { launchctl print "system/$1" >/dev/null 2>&1; }
 
 # ───────────────────────── driver ─────────────────────────
 install_driver() {
@@ -172,7 +173,7 @@ cmd_status() {
   local l
   for l in "$VHID_LABEL" "$KANATA_LABEL"; do
     if loaded "$l"; then
-      printf '%-28s %s\n' "$l" "$(sudo launchctl print "system/$l" | awk -F' = ' '/^\tstate/ {s=$2} /^\tpid/ {p=" (pid "$2")"} END {print s p}')"
+      printf '%-28s %s\n' "$l" "$(launchctl print "system/$l" | awk -F' = ' '/^\tstate/ {s=$2} /^\tpid/ {p=" (pid "$2")"} END {print s p}')"
     else
       printf '%-28s %s\n' "$l" "chưa nạp"
     fi
