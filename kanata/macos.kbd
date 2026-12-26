@@ -1,6 +1,9 @@
 ;; Kanata cho macOS, port từ windows.kbd (cùng bố cục layer, đổi phím tắt Windows sang Mac).
 ;; - Phím trên Mac: lmet = Cmd, lalt = Option. Bàn phím rời kiểu Windows: phím Win = Cmd, Alt = Option.
-;; - Phím tắt hệ thống đổi sang Mac: copy/paste dùng Cmd, Alt+Tab → Cmd+Tab, desktop ảo → Ctrl+←/→ (Spaces).
+;; - Phím tắt hệ thống đổi sang Mac: copy/paste gửi Ctrl như Windows (Hammerspoon đổi thành Cmd ở app thường),
+;;   Alt+Tab → Option+Tab (app AltTab: chuyển cả cửa sổ đã thu nhỏ), desktop ảo → Ctrl+←/→ (Spaces).
+;; - Ngón cái (mode 2, 3) như Windows: hai phím Cmd sát Space là layer lthumb / thumb,
+;;   Option trái thành Cmd (vị trí phím Win), Option phải giữ nguyên.
 ;; - Bỏ phần riêng cho Unikey (windows-sync-keystates, macro tw/tr).
 ;; - Chuyển bộ phím: giữ ` rồi bấm 1 = qwerty gốc, 2 = qwerty có gán phím, 3 = dvorak có gán phím (mặc định khi khởi động).
 ;; - Hàng phím chức năng giữ như MacBook: bấm = độ sáng, Mission Control, Spotlight, nhạc, âm lượng;
@@ -40,9 +43,9 @@
   )
 )
 
-;; phím ảo: Cmd được giữ giữa nhiều lần bấm (dùng cho Cmd+Tab ở layer lthumb)
+;; phím ảo: Option được giữ giữa nhiều lần bấm (dùng cho Option+Tab = AltTab ở layer lthumb)
 (defvirtualkeys
-  vcmd lmet
+  valt lalt
 )
 
 (defalias
@@ -53,14 +56,14 @@
   num (layer-toggle number)
   lay (layer-toggle layers)
   ctx (layer-toggle desktop)
-  thb (layer-toggle thumb)   ;; giữ Option phải (mode 2, 3)
-  ;; giữ Option trái (mode 2, 3). Option vẫn có khi giữ r (home-row mod).
-  ;; Thả Option trái thì nhả luôn Cmd ảo của @atb (Cmd+Tab bên dưới).
-  tla (multi (layer-toggle lthumb) (on-release release-vkey vcmd))
-  ;; lthumb + tab = Cmd+Tab: lần đầu giữ Cmd ảo, các lần sau chỉ bấm tab → chuyển tiếp ứng dụng;
-  ;; thả Option trái mới chọn. Thêm Shift = lùi lại.
-  ;; Phím ảo được xử lý ở tick sau → trễ tab 10ms để Cmd đã xuống trước.
-  atb (multi (on-press press-vkey vcmd) (macro 10 tab))
+  thb (layer-toggle thumb)   ;; giữ Cmd phải, sát Space (mode 2, 3)
+  ;; giữ Cmd trái, sát Space (mode 2, 3). Option vẫn có khi giữ r (home-row mod).
+  ;; Thả phím này thì nhả luôn Option ảo của @atb (Option+Tab bên dưới).
+  tla (multi (layer-toggle lthumb) (on-release release-vkey valt))
+  ;; lthumb + tab = Option+Tab (AltTab, giống Alt+Tab Windows): lần đầu giữ Option ảo, các lần sau
+  ;; chỉ bấm tab → chuyển tiếp cửa sổ; thả Cmd trái mới chọn. Thêm Shift = lùi lại.
+  ;; Phím ảo được xử lý ở tick sau → trễ tab 10ms để Option đã xuống trước.
+  atb (multi (on-press press-vkey valt) (macro 10 tab))
 
   ;; fn: giữ để hàng trên ra F1–F12 thật (layer fkeys), vẫn gửi fn cho macOS (Globe, fn+mũi tên…)
   fnl (multi fn (layer-while-held fkeys))
@@ -126,7 +129,7 @@
   tab  @dq  @dw  @de  @dr  y    f    g    c    r    l    /    =    lrld
   @cap @da  @ds  @dd  @df  i    d    h    t    @dl  @d;  -    ret
   lsft ;    q    j    k    x    b    m    w    v    z    rsft
-  lctl lmet @tla           spc            @thb rmet rctl
+  lctl @tla lmet           spc            ralt @thb rctl
 )
 
 (deflayer base
@@ -135,7 +138,7 @@
   tab  @qcx @wmk @enu @r   t    y    u    i    o    p    [    ]    lrld
   @cap @a   @s   @dar @fmc g    h    j    k    @l   @;   '    ret
   lsft z    x    c    v    b    n    m    ,    .    /    rsft
-  lctl lmet @tla           spc            @thb rmet rctl
+  lctl @tla lmet           spc            ralt @thb rctl
 )
 
 (deflayer qwerty
@@ -157,48 +160,50 @@
   _    _    _              _              _    _    _
 )
 
-;; giữ f (dvorak: u). h = xoá cả từ (Option+⌫), m = bật/tắt tiếng Việt (XKey), n = Delete (phím qwerty), Option trái = Cmd+Q
+;; giữ f (dvorak: u). h = xoá cả từ (Option+⌫), m = bật/tắt tiếng Việt (XKey), n = Delete (phím qwerty), Cmd trái = Cmd+Q
 (deflayer misc
   _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    A-bspc bspc S-ret _  _    _    _
   _    _    _    _    _    _    del  @vn  @dkl @dkr _    _
-  _    _    M-q            ret            _    _    _
+  _    M-q  _              ret            _    _    _
 )
 
+;; Space ở các layer dưới gửi Ctrl+C/V/A/X như bản Windows: Hammerspoon (hammerspoon/winkeys.lua)
+;; đổi thành Cmd ở app thường, terminal/herdr nhận Ctrl thật (Ctrl+C huỷ lệnh, Ctrl+A prefix herdr).
 ;; giữ d (dvorak: e). u i = tmux C-a p / C-a n, h j k l = mũi tên,
-;; Option trái = Back, Option phải = Forward (trình duyệt: Cmd+[ / Cmd+])
+;; Cmd trái = Back, Cmd phải = Forward (trình duyệt: Cmd+[ / Cmd+]), Space = Ctrl+V
 (deflayer arrows
   _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    @capn @can _    _    _    _    _
   _    _    _    _    _    _    left down up   rght _    _    _
   _    _    _    _    _    _    _    C-S-tab C-tab _    _    _
-  _    _    M-[            M-v            M-]  _    _
+  _    M-[  _              C-v            _    M-]  _
 )
 
-;; giữ w (dvorak: ,). Space = Cmd+C
+;; giữ w (dvorak: ,). Space = Ctrl+C
 (deflayer marks
   _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    @{   @}   `    @~   [    _    _    _
   _    _    _    _    _    _    -    =    @sd  +    S-;  _    _
   _    _    _    _    _    _    S-9  S-0  \    @|   ]    _
-  _    _    @?             M-c            /    _    _
+  _    @?   _              C-c            _    /    _
 )
 
-;; giữ e (dvorak: .). f = Cmd+Shift+4 (chụp vùng màn hình), Space = Cmd+A
+;; giữ e (dvorak: .). f = Cmd+Shift+4 (chụp vùng màn hình), Space = Ctrl+A (prefix herdr)
 (deflayer number
   _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _   _    7    8    9    _    _    _    _
   _    _    _    _    M-S-4 _   _    4    5    6    0    _    _
   _    _    _    _    _    _    _    1    2    3    _    _
-  _    _    _              M-a            _    _    _
+  _    _    _              C-a            _    _    _
 )
 
-;; giữ q (dvorak: '). u i = Space trái/phải, Space = Cmd+X
+;; giữ q (dvorak: '). u i = Space trái/phải, Space = Ctrl+X
 ;; (Windows dùng y o để đưa cửa sổ sang màn hình khác; macOS không có phím tắt sẵn, để trống)
 (deflayer desktop
   _    _    _    _    _    _    _    _    _    _    _    _    _
@@ -206,10 +211,10 @@
   _    _    _    _    _    _    _    @dkl @dkr _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _              M-x            _    _    _
+  _    _    _              C-x            _    _    _
 )
 
-;; giữ Option phải (chỉ mode 2 và 3; mode 1 giữ nguyên Option phải).
+;; giữ Cmd phải, sát Space (chỉ mode 2 và 3; mode 1 giữ nguyên Cmd phải).
 ;; Layer này giữ bằng ngón cái, không phải tap-hold, nên dùng được phím của CẢ HAI tay. Tự thêm phím vào đây.
 (deflayer thumb
   _    _    _    _    _    _    _    _    _    _    _    _    _
@@ -220,9 +225,9 @@
   _    _    _              _              _    _    _
 )
 
-;; giữ Option trái (chỉ mode 2 và 3; mode 1 giữ nguyên Option trái).
+;; giữ Cmd trái, sát Space (chỉ mode 2 và 3; mode 1 giữ nguyên Cmd trái).
 ;; Option thật vẫn còn: giữ r (dvorak: p) là lalt. Phím bên tay trái, chữ bên trái dấu = là phím qwerty thật:
-;;   tab     = Cmd+Tab (giữ Option trái, bấm tab nhiều lần để chọn ứng dụng, thả Option trái để chuyển)
+;;   tab     = Option+Tab → AltTab (giữ Cmd trái, bấm tab nhiều lần để chọn cửa sổ, thả để chuyển)
 ;;   q w e r = home, pgdn, pgup, end
 ;;   s d f   = tắt tiếng, giảm, tăng âm lượng
 ;;   x c v   = phát/tạm dừng, bài trước, bài sau
